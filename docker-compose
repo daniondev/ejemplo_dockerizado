@@ -1,0 +1,43 @@
+version: "3.8"
+services:
+  postgres:
+    container_name: postgres-1
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: gatos_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: admin12345
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5434:5432"
+
+  backend:
+    container_name: backend-1
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    depends_on:
+      - postgres
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: gatos_db
+      DB_USER: postgres
+      DB_PASSWORD: admin12345
+      DATABASE_URL: "postgresql://postgres:admin12345@postgres:5432/gatos_db"
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  frontend:
+    container_name: frontend-1
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "4200:4200"
+    restart: unless-stopped
+
+volumes:
+  pgdata:
